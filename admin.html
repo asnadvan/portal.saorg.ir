@@ -1,0 +1,154 @@
+<!-- پنل مدیریت رکوردها با رمز ورود (نسخه ساده) -->
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<title>پنل مدیریت رکوردها</title>
+<style>
+  body { font-family: Tahoma; background:#f5f5f5; padding:40px; }
+  .card { max-width:500px; margin:auto; background:#fff; padding:20px; border-radius:12px; box-shadow:0 0 20px rgba(0,0,0,0.08); }
+  input, button { width:100%; padding:10px; margin:8px 0; font-size:15px; border-radius:8px; }
+  input { border:1px solid #ccc; }
+  button { border:none; background:#0072bc; color:#fff; font-weight:bold; cursor:pointer; }
+  table { width:100%; margin-top:20px; border-collapse:collapse; }
+  th,td { border:1px solid #ddd; padding:8px; text-align:center; }
+</style>
+</head>
+<body>
+<div id="loginCard" class="card">
+  <h3>ورود به پنل مدیریت</h3>
+  <input id="user" placeholder="نام کاربری" />
+  <input id="pass" placeholder="رمز عبور" type="password" />
+  <button onclick="login()">ورود</button>
+  <div id="loginError" style="color:red; display:none">اطلاعات ورود اشتباه است.</div>
+</div>
+
+<div id="panel" class="card" style="display:none">
+  <h3>افزودن رکورد جدید</h3>
+  <input id="code" placeholder="کد صحت" />
+  <input id="name" placeholder="نام و نام خانوادگی" />
+  <input id="nid" placeholder="کد ملی" />
+  <input id="degree" placeholder="مقطع" />
+  <input id="major" placeholder="رشته" />
+  <input id="units" placeholder="تعداد واحد" />
+  <input id="grad" placeholder="تاریخ فارغ‌التحصیلی" />
+  <input id="uni" placeholder="دانشگاه" />
+  <button onclick="addRecord()">افزودن رکورد</button>
+
+  <h3 style="margin-top:20px">تمام رکوردها</h3>
+  <table id="table"></table>
+</div>
+
+<script>
+// رمز عبور ساده
+const USER = "admin";
+const PASS = "1234";
+
+function login(){
+  if(user.value === USER && pass.value === PASS){
+    loginCard.style.display = "none";
+    panel.style.display = "block";
+    loadRecords();
+  } else {
+    loginError.style.display = "block";
+  }
+}
+
+// بارگذاری داده ها از فایل records.json
+async function loadRecords(){
+  const res = await fetch("records.json");
+  const data = await res.json();
+  window.db = data;
+  renderTable();
+}
+
+function renderTable(){
+  const tbl = document.getElementById("table");
+  let html = "<tr><th>کد</th><th>نام</th><th>حذف</th></tr>";
+  for(let code in db){
+    html += `<tr><td>${code}</td><td>${db[code].name}</td><td><button onclick=\"delRecord('${code}')\">❌</button></td></tr>`;
+  }
+  tbl.innerHTML = html;
+}
+
+function addRecord(){
+  const codeVal = code.value.trim();
+  db[codeVal] = {
+    name:name.value,
+    nationalId:nid.value,
+    degree:degree.value,
+    major:major.value,
+    units:units.value,
+    gradDate:grad.value,
+    university:uni.value
+  };
+  save();
+}
+
+function delRecord(c){
+  delete db[c];
+  save();
+}
+
+// ذخیره داده در فایل (نیازمند سرور ساده PHP)
+async function save(){
+  await fetch("save.php",{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body: JSON.stringify(db)
+  });
+  renderTable();
+}
+</script>
+</body>
+</html>
+
+<!-- Full simple admin panel HTML -->
+<!DOCTYPE html>
+<html lang="fa">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>پنل مدیریت</title>
+  <style>
+    body { font-family: sans-serif; background:#f4f4f4; padding:40px; }
+    .box { max-width:400px; margin:auto; background:#fff; padding:20px; border-radius:12px; }
+    input, button { width:100%; padding:10px; margin:10px 0; }
+    button { cursor:pointer; background:#007bff; color:white; border:none; border-radius:8px; }
+  </style>
+</head>
+<body>
+  <div class="box" id="loginBox">
+    <h3>ورود مدیر</h3>
+    <input type="text" id="user" placeholder="نام کاربری" />
+    <input type="password" id="pass" placeholder="رمز عبور" />
+    <button onclick="login()">ورود</button>
+  </div>
+
+  <div class="box" id="panelBox" style="display:none;">
+    <h3>افزودن رکورد جدید</h3>
+    <input type="text" id="title" placeholder="عنوان" />
+    <input type="text" id="desc" placeholder="توضیحات" />
+    <button onclick="saveRecord()">ذخیره</button>
+  </div>
+
+  <script>
+    const adminUser = "admin";
+    const adminPass = "1234";
+
+    function login() {
+      if (user.value === adminUser && pass.value === adminPass) {
+        loginBox.style.display = "none";
+        panelBox.style.display = "block";
+      } else alert("اطلاعات اشتباه است");
+    }
+
+    async function saveRecord() {
+      const data = { title:title.value, desc:desc.value, time:Date.now() };
+
+      alert("رکورد ذخیره شد (دموی آفلاین)");
+    }
+  </script>
+</body>
+</html>
+
